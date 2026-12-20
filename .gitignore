@@ -1,0 +1,18 @@
+# Sistema operativo y miniaturas
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# Editores e IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs y temporales
+*.log
+*.tmp
+*.bak
+node_modules/
