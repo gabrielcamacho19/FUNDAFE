@@ -331,7 +331,7 @@
       } else {
         // Avoid duplicating text already inside a parent li/p or nested heading
         if (el.tagName === "LI" && el.querySelector("p, h3, h4")) return;
-        text = (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim();
+        text = (el.dataset.ttsText || el.innerText || el.textContent || "").replace(/\s+/g, " ").trim();
         if (text.length < 3) return;
         if (el.tagName === "H1") text = `Título principal: ${text}`;
         else if (el.tagName === "H2") text = `Sección: ${text}`;
@@ -508,9 +508,9 @@
   function speakPageSummary() {
     const h1 = document.querySelector("h1");
     const h2s = Array.from(document.querySelectorAll("main h2"))
-      .map((h) => h.textContent.replace(/\s+/g, " ").trim())
+      .map((h) => (h.dataset.ttsText || h.textContent).replace(/\s+/g, " ").trim())
       .slice(0, 8);
-    const title = h1 ? h1.textContent.replace(/\s+/g, " ").trim() : document.title;
+    const title = h1 ? (h1.dataset.ttsText || h1.textContent).replace(/\s+/g, " ").trim() : document.title;
     const summary = `Estás en FUNDAFE, Fundación por la Vida, la Fe y la Esperanza. Página actual: ${title}. Secciones disponibles: ${h2s.join(", ")}. Usa Alt más L para escuchar la página completa, Alt más N para avanzar de bloque, y Alt más S para detener.`;
     playTone(560, 120);
     if (ttsBar) ttsBar.hidden = false;
@@ -536,6 +536,7 @@
       return alt ? `Fotografía: ${alt}` : "";
     }
     const label = (
+      el.dataset.ttsText ||
       el.getAttribute("aria-label") ||
       el.innerText ||
       el.textContent ||
