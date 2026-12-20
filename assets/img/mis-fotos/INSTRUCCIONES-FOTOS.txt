@@ -1,0 +1,18 @@
+===========================================================================
+ESPACIO PARA TUS FOTOGRAFÍAS REALES DE FUNDAFE
+===========================================================================
+
+Puedes reemplazar o agregar tus fotos reales directamente en esta carpeta
+(`assets/img/mis-fotos/`) con los siguientes nombres para que aparezcan
+automáticamente en la sección "Galería Comunitaria" de la página principal:
+
+  - foto-1.jpg   (Jornada Comunitaria)
+  - foto-2.jpg   (Educación en Seguridad Vial)
+  - foto-3.jpg   (Entrega de Mercados · Adulto Mayor)
+  - foto-4.jpg   (Talleres Técnicos Agropecuarios)
+  - foto-5.jpg   (Niñez, Útiles y Voluntariado)
+  - foto-6.jpg   (Equipo Humano y Comunidad FUNDAFE)
+
+También puedes subir tus fotografías directamente en el chat y con gusto
+las integraré y optimizaré en el Hero, Sobre Nosotros, Programas y Galería.
+===========================================================================
