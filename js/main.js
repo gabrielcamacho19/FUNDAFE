@@ -191,47 +191,218 @@
     });
   }
 
-  /* 5. Hero Animated Typing Headline */
+  /* 5. Full Live Typewriter Hero Headline ("Fundación por la Vida, la Fe y la Esperanza") */
   const typingEl = document.getElementById("hero-typing");
+  const typedPrefixEl = document.getElementById("hero-typed-prefix");
+  const typingCursorEl = document.getElementById("hero-typing-cursor");
+
+  function restoreHeroHeadlineStatic() {
+    if (typedPrefixEl) typedPrefixEl.textContent = typedPrefixEl.dataset.prefix || "Fundación por la Vida, la Fe y la ";
+    if (typingEl) {
+      const firstWord = (typingEl.dataset.words || "Esperanza").split(",")[0].trim();
+      typingEl.textContent = firstWord;
+      typingEl.classList.add("is-word-complete");
+    }
+    if (typingCursorEl) typingCursorEl.classList.remove("is-typing");
+  }
+
   if (typingEl) {
+    const prefixText = typedPrefixEl ? typedPrefixEl.dataset.prefix || "Fundación por la Vida, la Fe y la " : "";
     const words = (typingEl.dataset.words || "Esperanza")
       .split(",")
       .map((w) => w.trim())
       .filter(Boolean);
-    let wordIdx = 0;
-    let charIdx = words[0].length;
-    let deleting = true;
 
-    function tickTyping() {
+    let phase = typedPrefixEl ? "type-prefix" : "type-word";
+    let prefixIdx = 0;
+    let wordIdx = 0;
+    let charIdx = 0;
+    let wordsShownInCycle = 0;
+    let heroTypeTimer = null;
+
+    function setCursorActive(active) {
+      if (typingCursorEl) typingCursorEl.classList.toggle("is-typing", active);
+    }
+
+    function scheduleNext(ms) {
+      window.clearTimeout(heroTypeTimer);
+      heroTypeTimer = window.setTimeout(tickHeroTypewriter, ms);
+    }
+
+    function tickHeroTypewriter() {
       if (isMotionReduced()) {
-        typingEl.textContent = words[0];
-        window.setTimeout(tickTyping, 1200);
+        restoreHeroHeadlineStatic();
+        scheduleNext(1200);
         return;
       }
-      const currentWord = words[wordIdx];
-      if (deleting) {
-        charIdx -= 1;
-        typingEl.textContent = currentWord.slice(0, charIdx);
-        if (charIdx === 0) {
-          deleting = false;
-          wordIdx = (wordIdx + 1) % words.length;
-          window.setTimeout(tickTyping, 360);
+
+      if (phase === "type-prefix" && typedPrefixEl) {
+        setCursorActive(true);
+        typingEl.classList.remove("is-word-complete");
+        typingEl.textContent = "";
+        prefixIdx += 1;
+        typedPrefixEl.textContent = prefixText.slice(0, prefixIdx);
+        const justTyped = prefixText.charAt(prefixIdx - 1);
+        if (prefixIdx >= prefixText.length) {
+          phase = "type-word";
+          charIdx = 0;
+          scheduleNext(110);
         } else {
-          window.setTimeout(tickTyping, 55);
+          // Subtle human writing cadence with gentle breath after comma
+          const delay = justTyped === "," ? 160 : justTyped === " " ? 34 : 42;
+          scheduleNext(delay);
         }
-      } else {
+        return;
+      }
+
+      const currentWord = words[wordIdx];
+
+      if (phase === "type-word") {
+        setCursorActive(true);
+        typingEl.classList.remove("is-word-complete");
         charIdx += 1;
         typingEl.textContent = currentWord.slice(0, charIdx);
-        if (charIdx === currentWord.length) {
-          deleting = true;
-          window.setTimeout(tickTyping, 2400);
+        if (charIdx >= currentWord.length) {
+          setCursorActive(false);
+          typingEl.classList.add("is-word-complete");
+          wordsShownInCycle += 1;
+          phase = "delete-word";
+          scheduleNext(wordIdx === 0 ? 2700 : 2100);
         } else {
-          window.setTimeout(tickTyping, 95);
+          scheduleNext(72);
+        }
+        return;
+      }
+
+      if (phase === "delete-word") {
+        setCursorActive(true);
+        typingEl.classList.remove("is-word-complete");
+        charIdx -= 1;
+        typingEl.textContent = currentWord.slice(0, Math.max(0, charIdx));
+        if (charIdx <= 0) {
+          // After cycling through every closing word, smoothly re-write the full motto from scratch
+          if (typedPrefixEl && wordsShownInCycle >= words.length) {
+            wordsShownInCycle = 0;
+            wordIdx = 0;
+            phase = "delete-prefix";
+            scheduleNext(90);
+          } else {
+            wordIdx = (wordIdx + 1) % words.length;
+            phase = "type-word";
+            scheduleNext(320);
+          }
+        } else {
+          scheduleNext(44);
+        }
+        return;
+      }
+
+      if (phase === "delete-prefix" && typedPrefixEl) {
+        setCursorActive(true);
+        prefixIdx -= 2; // Crisp rapid erase before re-writing full motto live
+        if (prefixIdx <= 0) {
+          prefixIdx = 0;
+          typedPrefixEl.textContent = "";
+          phase = "type-prefix";
+          setCursorActive(false);
+          scheduleNext(420);
+        } else {
+          typedPrefixEl.textContent = prefixText.slice(0, prefixIdx);
+          scheduleNext(26);
         }
       }
     }
 
-    window.setTimeout(tickTyping, 2400);
+    if (!isMotionReduced() && typedPrefixEl) {
+      // Begin empty immediately so the visitor watches the full phrase being typed live
+      typedPrefixEl.textContent = "";
+      typingEl.textContent = "";
+      scheduleNext(220);
+    } else if (!isMotionReduced()) {
+      charIdx = words[0].length;
+      phase = "delete-word";
+      typingEl.classList.add("is-word-complete");
+      scheduleNext(2400);
+    } else {
+      restoreHeroHeadlineStatic();
+    }
+  }
+
+  /* 5B. Scroll-Triggered Kinetic Typewriter for Section Accent Words Across All Pages */
+  const kineticAccents = [];
+  if (!isMotionReduced()) {
+    document
+      .querySelectorAll(".section-title .serif-accent, .section-title .serif-accent-light, .subpage-hero h1 .serif-accent-light")
+      .forEach((el) => {
+        if (el.id === "hero-typing" || el.closest(".hero__title-ghost")) return;
+        const heading = el.closest("h1, h2");
+        if (heading && !heading.dataset.ttsText) {
+          heading.dataset.ttsText = heading.textContent.replace(/\s+/g, " ").trim();
+        }
+        const fullText = el.textContent;
+        if (!fullText || fullText.trim().length < 2) return;
+        el.classList.add("kinetic-accent");
+        el.dataset.kineticText = fullText;
+        kineticAccents.push(el);
+      });
+
+    function runKineticType(el) {
+      if (el.dataset.kineticDone === "true") return;
+      el.dataset.kineticDone = "true";
+      const fullText = el.dataset.kineticText || el.textContent;
+      if (isMotionReduced()) {
+        el.textContent = fullText;
+        el.classList.add("is-typed");
+        return;
+      }
+      // Reserve minimum inline width briefly to prevent jarring line jump
+      const measuredW = el.getBoundingClientRect().width;
+      if (measuredW > 20) el.style.minWidth = `${Math.ceil(measuredW)}px`;
+      el.textContent = "";
+      const textNode = document.createTextNode("");
+      const cursor = document.createElement("span");
+      cursor.className = "kinetic-type-cursor";
+      cursor.setAttribute("aria-hidden", "true");
+      el.appendChild(textNode);
+      el.appendChild(cursor);
+
+      let i = 0;
+      function step() {
+        if (isMotionReduced()) {
+          el.textContent = fullText;
+          el.style.minWidth = "";
+          el.classList.add("is-typed");
+          return;
+        }
+        i += 1;
+        textNode.nodeValue = fullText.slice(0, i);
+        if (i < fullText.length) {
+          window.setTimeout(step, 52);
+        } else {
+          el.classList.add("is-typed");
+          window.setTimeout(() => {
+            if (cursor.isConnected) cursor.remove();
+            el.style.minWidth = "";
+          }, 520);
+        }
+      }
+      window.setTimeout(step, 160);
+    }
+
+    if (kineticAccents.length && "IntersectionObserver" in window) {
+      const kineticObs = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              runKineticType(entry.target);
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.25 }
+      );
+      kineticAccents.forEach((el) => kineticObs.observe(el));
+    }
   }
 
   /* 6. WAI-ARIA Tabs (Section 3 Showcase with Smooth Panel Transition) */
@@ -318,6 +489,9 @@
       { sel: ".three-col-grid > *", cls: "" },
       { sel: ".two-col-grid > *", cls: "" },
       { sel: ".principles-pills > li", cls: "reveal--scale" },
+      { sel: ".check-list > li", cls: "" },
+      { sel: ".reach-banner__list > li", cls: "" },
+      { sel: ".footer-grid > div", cls: "" },
       { sel: ".blog-grid > .blog-card:not([hidden])", cls: "" },
       { sel: ".testimonials-grid > .testimonial-card:not([hidden])", cls: "" },
     ];
@@ -1054,13 +1228,13 @@
         butterflies.push({
           x: (0.12 + Math.random() * 0.76) * width,
           y: (0.15 + Math.random() * 0.75) * height,
-          size: 8.5 + Math.random() * 6.5,
-          vx: (Math.random() < 0.5 ? -1 : 1) * (0.24 + Math.random() * 0.26),
-          vy: -(0.18 + Math.random() * 0.24),
+          size: 9.5 + Math.random() * 7.5,
+          vx: (Math.random() < 0.5 ? -1 : 1) * (0.28 + Math.random() * 0.28),
+          vy: -(0.2 + Math.random() * 0.26),
           flap: Math.random() * Math.PI * 2,
-          flapSpeed: 0.055 + Math.random() * 0.035,
+          flapSpeed: 0.065 + Math.random() * 0.035,
           wobble: Math.random() * Math.PI * 2,
-          alpha: isLight ? 0.13 + Math.random() * 0.1 : 0.18 + Math.random() * 0.16,
+          alpha: isLight ? 0.22 + Math.random() * 0.14 : 0.24 + Math.random() * 0.2,
         });
       }
     }
@@ -1173,13 +1347,15 @@
     particleSystems.push({ start, stop });
   }
 
-  // Mount ambient Morpho canvases on dark impact surfaces & light hero background
-  if (!window.matchMedia("(max-width: 600px)").matches) {
-    mountMorphoCanvas(document.querySelector(".hero__content"), { light: true, motes: 14, butterflies: 2 });
+  // Mount ambient Morpho canvases on dark impact surfaces & light hero/program sections
+  if (!window.matchMedia("(max-width: 768px)").matches) {
+    mountMorphoCanvas(document.querySelector(".hero__content"), { light: true, motes: 16, butterflies: 3 });
+    mountMorphoCanvas(document.querySelector(".help-section"), { light: true, motes: 12, butterflies: 2 });
+    mountMorphoCanvas(document.querySelector(".programs-section"), { light: true, motes: 12, butterflies: 2 });
   }
-  mountMorphoCanvas(document.querySelector(".split-media__right"), { light: false, motes: 16, butterflies: 2 });
-  mountMorphoCanvas(document.querySelector(".reach-banner"), { light: false, motes: 18, butterflies: 2 });
-  mountMorphoCanvas(document.querySelector(".subpage-hero"), { light: false, motes: 16, butterflies: 2 });
+  mountMorphoCanvas(document.querySelector(".split-media__right"), { light: false, motes: 18, butterflies: 3 });
+  mountMorphoCanvas(document.querySelector(".reach-banner"), { light: false, motes: 20, butterflies: 3 });
+  mountMorphoCanvas(document.querySelector(".subpage-hero"), { light: false, motes: 18, butterflies: 2 });
 
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) {
@@ -1192,6 +1368,12 @@
     const a11yObs = new MutationObserver(() => {
       if (isMotionReduced()) {
         revealAllImmediately();
+        restoreHeroHeadlineStatic();
+        kineticAccents.forEach((el) => {
+          el.textContent = el.dataset.kineticText || el.textContent;
+          el.style.minWidth = "";
+          el.classList.add("is-typed");
+        });
         particleSystems.forEach((sys) => sys.stop());
         if (heroPhoto) heroPhoto.style.setProperty("--hero-parallax", "0px");
       } else if (isHighContrast()) {

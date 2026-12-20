@@ -877,22 +877,60 @@ ul, ol {
   color: var(--butterfly-indigo);
   margin-bottom: 24px;
   max-width: 15ch;
-  animation: heroGlideIn 0.85s var(--ease-out-expo) 0.2s both;
+  animation: heroGlideIn 0.85s var(--ease-out-expo) 0.14s both;
+}
+
+/* Zero-Layout-Shift Live Typewriter Stack for "Fundación por la Vida, la Fe y la Esperanza" */
+.hero__title--typewriter {
+  display: grid;
+  grid-template-areas: "stack";
+  align-items: start;
+}
+
+.hero__title-ghost,
+.hero__title-live {
+  grid-area: stack;
+}
+
+.hero__title-ghost {
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
 }
 
 .hero__typing-wrap {
-  display: inline-flex;
-  align-items: baseline;
-  min-height: 1.15em;
+  display: inline;
 }
 
 .hero__typing-wrap .serif-accent {
+  position: relative;
+  display: inline-block;
   background: linear-gradient(110deg, #004e89 0%, #0076a3 35%, #00a4c2 62%, #002065 100%);
   background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   animation: morphoTextShimmer 6.5s ease-in-out infinite alternate;
+}
+
+.hero__typing-wrap .serif-accent::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.04em;
+  height: 0.08em;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--butterfly-cerulean), var(--butterfly-glow));
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  transition: transform 0.6s var(--ease-out-expo), opacity 0.35s ease;
+}
+
+.hero__typing-wrap .serif-accent.is-word-complete::after {
+  transform: scaleX(1);
+  opacity: 0.9;
 }
 
 @keyframes morphoTextShimmer {
@@ -902,13 +940,20 @@ ul, ol {
 
 .typing-cursor {
   display: inline-block;
-  width: 3.5px;
+  width: 3.8px;
   height: 0.88em;
-  margin-left: 5px;
+  margin-left: 4px;
   border-radius: 3px;
   background: linear-gradient(180deg, var(--butterfly-glow), var(--butterfly-indigo));
+  box-shadow: 0 0 12px rgba(0, 210, 235, 0.72);
   vertical-align: -0.08em;
-  animation: blinkCursor 0.9s steps(1) infinite;
+  animation: blinkCursor 0.85s steps(1) infinite;
+}
+
+.typing-cursor.is-typing {
+  animation: none;
+  opacity: 1;
+  box-shadow: 0 0 16px rgba(0, 210, 235, 0.95);
 }
 
 @keyframes blinkCursor {
@@ -1093,6 +1138,79 @@ ul, ol {
 @keyframes heroKenBurns {
   0% { transform: translate3d(0, var(--hero-parallax, 0px), 0) scale(1.02); }
   100% { transform: translate3d(-1.2%, calc(var(--hero-parallax, 0px) - 1.2%), 0) scale(1.09); }
+}
+
+/* Subtle Periodic Iridescent Light Sweep Over Hero Photo */
+.hero__media::before {
+  content: "";
+  position: absolute;
+  top: -15%;
+  left: -95%;
+  width: 55%;
+  height: 130%;
+  background: linear-gradient(
+    108deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(110, 240, 255, 0.14) 46%,
+    rgba(255, 255, 255, 0.2) 52%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+  z-index: 2;
+  animation: heroLightSweep 9.5s ease-in-out 2.2s infinite;
+}
+
+@keyframes heroLightSweep {
+  0%, 72% { left: -95%; opacity: 0; }
+  76% { opacity: 1; }
+  100% { left: 155%; opacity: 0; }
+}
+
+/* Floating Glassmorphic Impact Chip on Hero Photo (Clear of Faces & Header) */
+.hero__floating-stat {
+  position: absolute;
+  top: 134px;
+  right: 34px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 18px;
+  border-radius: 16px;
+  background: rgba(6, 16, 56, 0.82);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(110, 240, 255, 0.48);
+  box-shadow: 0 16px 38px rgba(0, 10, 45, 0.36);
+  color: #ffffff;
+  pointer-events: none;
+  animation: heroGlideIn 0.9s var(--ease-out-expo) 0.95s both, floatEmblem 6s ease-in-out 1.9s infinite;
+}
+
+.hero__floating-stat-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--butterfly-light-cyan);
+  box-shadow: 0 0 0 4px rgba(110, 240, 255, 0.26);
+  flex-shrink: 0;
+  animation: pulseRing 2.2s ease-out infinite;
+}
+
+.hero__floating-stat strong {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.hero__floating-stat span {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--butterfly-light-cyan);
 }
 
 /* Crisp pale sky veil on top edge so right nav links have ultra-high contrast */
@@ -1693,8 +1811,16 @@ html.anim-ready .raised-hands-banner:not(.is-visible) {
    Section 4: ¿Cómo Puedes Ayudar? (3 Large Morpho Butterfly-Gradient Circles)
    ========================================================================== */
 .help-section {
+  position: relative;
+  overflow: hidden;
   padding: 112px 0;
   background: #ffffff;
+}
+
+.help-section > .container,
+.programs-section > .container {
+  position: relative;
+  z-index: 2;
 }
 
 .help-circles-grid {
@@ -1831,6 +1957,7 @@ html.anim-ready .raised-hands-banner:not(.is-visible) {
   padding: 96px 0 116px;
   background: #ffffff;
   position: relative;
+  overflow: hidden;
 }
 
 .programs-flow-wrap {
@@ -2142,6 +2269,25 @@ html.anim-ready .raised-hands-banner:not(.is-visible) {
   background: var(--grad-dark-panel);
   color: #ffffff;
   border-color: rgba(110, 240, 255, 0.25);
+}
+
+.fin-kpi-card--indigo::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -130%;
+  width: 65%;
+  height: 140%;
+  background: linear-gradient(112deg, transparent 0%, rgba(110, 240, 255, 0.16) 50%, transparent 100%);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: cardGlint 7.5s ease-in-out 2s infinite;
+}
+
+@keyframes cardGlint {
+  0%, 74% { left: -130%; opacity: 0; }
+  80% { opacity: 1; }
+  100% { left: 155%; opacity: 0; }
 }
 
 .fin-kpi-card--indigo:hover {
@@ -4237,6 +4383,97 @@ html.anim-ready .reveal.is-visible {
   transform: translate3d(0, 0, 0) scale(1);
 }
 
+/* Kinetic Section Heading Typewriter Accent & SVG Checkmark Self-Draw */
+.kinetic-accent {
+  position: relative;
+  display: inline-block;
+}
+
+.kinetic-accent::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--butterfly-cerulean), var(--butterfly-glow));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.65s var(--ease-out-expo);
+}
+
+.kinetic-accent.serif-accent-light::after {
+  background: linear-gradient(90deg, var(--butterfly-light-cyan), #ffffff);
+}
+
+.kinetic-accent.is-typed::after {
+  transform: scaleX(1);
+}
+
+.kinetic-type-cursor {
+  display: inline-block;
+  width: 2.5px;
+  height: 0.86em;
+  margin-left: 3px;
+  border-radius: 2px;
+  background: var(--butterfly-cyan);
+  vertical-align: -0.08em;
+  animation: blinkCursor 0.7s steps(1) infinite;
+}
+
+.serif-accent-light .kinetic-type-cursor {
+  background: var(--butterfly-light-cyan);
+}
+
+/* Animated SVG Checkmark Self-Draw When Revealed */
+html.anim-ready .check-list svg path,
+html.anim-ready .check-list svg circle,
+html.anim-ready .reach-banner__list svg path,
+html.anim-ready .reach-banner__list svg circle {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  transition: stroke-dashoffset 0.85s var(--ease-out-expo) 0.2s;
+}
+
+html.anim-ready .is-visible .check-list svg path,
+html.anim-ready .is-visible .check-list svg circle,
+html.anim-ready .is-visible .reach-banner__list svg path,
+html.anim-ready .is-visible .reach-banner__list svg circle,
+html.anim-ready .check-list li.is-visible svg path,
+html.anim-ready .check-list li.is-visible svg circle,
+html.anim-ready .reach-banner__list li.is-visible svg path,
+html.anim-ready .reach-banner__list li.is-visible svg circle {
+  stroke-dashoffset: 0;
+}
+
+/* Gentle Alternating Living Float on Help Circles (Paused on Hover for 3D Tilt) */
+.help-circle-card.is-visible {
+  animation: circleBreath 6.2s ease-in-out infinite;
+}
+
+.help-circle-card.is-visible:nth-child(2) {
+  animation-delay: 1.6s;
+}
+
+.help-circle-card.is-visible:nth-child(3) {
+  animation-delay: 3.2s;
+}
+
+.help-circle-card:hover {
+  animation-play-state: paused;
+}
+
+@keyframes circleBreath {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+
+/* Subtle Breathing Glow on About Section Backdrop */
+.about-section::before {
+  animation: auroraDrift 18s ease-in-out infinite alternate;
+}
+
 /* Animated Carousel Slide Entrance (Next / Prev Directional Glide) */
 .carousel-item-enter-next {
   animation: carouselSlideNext 0.52s var(--ease-out-expo) calc(var(--stagger, 0) * 70ms) both;
@@ -4457,11 +4694,19 @@ html.a11y-high-contrast .hero__typing-wrap .serif-accent {
 
 html.a11y-high-contrast .morpho-particles,
 html.a11y-high-contrast .hero::before,
+html.a11y-high-contrast .hero__media::before,
+html.a11y-high-contrast .fin-kpi-card--indigo::after,
 html.a11y-high-contrast .subpage-hero::after,
 html.a11y-high-contrast .reach-banner::before,
 html.a11y-high-contrast .about-visual::before,
 html.a11y-high-contrast .btn::after {
   display: none !important;
+}
+
+html.a11y-high-contrast .hero__floating-stat {
+  background: #000000 !important;
+  border-color: #6ef0ff !important;
+  color: #ffffff !important;
 }
 
 html.a11y-high-contrast .scroll-progress__bar {
@@ -4495,8 +4740,16 @@ html.a11y-high-contrast .a11y-edge-btn--voice[aria-pressed="true"] {
   }
   .morpho-particles,
   .hero__wave-stroke--comet,
+  .hero__media::before,
+  .fin-kpi-card--indigo::after,
   .programs-wave-line .wave-pulse-path {
     display: none !important;
+  }
+  .check-list svg path,
+  .check-list svg circle,
+  .reach-banner__list svg path,
+  .reach-banner__list svg circle {
+    stroke-dashoffset: 0 !important;
   }
   .reveal,
   .raised-hands-banner,
@@ -4525,8 +4778,17 @@ html.a11y-reduce-motion *::after {
 
 html.a11y-reduce-motion .morpho-particles,
 html.a11y-reduce-motion .hero__wave-stroke--comet,
+html.a11y-reduce-motion .hero__media::before,
+html.a11y-reduce-motion .fin-kpi-card--indigo::after,
 html.a11y-reduce-motion .programs-wave-line .wave-pulse-path {
   display: none !important;
+}
+
+html.a11y-reduce-motion .check-list svg path,
+html.a11y-reduce-motion .check-list svg circle,
+html.a11y-reduce-motion .reach-banner__list svg path,
+html.a11y-reduce-motion .reach-banner__list svg circle {
+  stroke-dashoffset: 0 !important;
 }
 
 html.a11y-reduce-motion .reveal,
@@ -4622,7 +4884,8 @@ html.a11y-reduce-motion .hero__photo {
   }
   .hero__wave-svg,
   .hero__media::after,
-  .hero__scroll-cue {
+  .hero__scroll-cue,
+  .hero__floating-stat {
     display: none;
   }
   .about-visual::before {
