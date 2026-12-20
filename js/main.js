@@ -238,7 +238,6 @@
 
       if (phase === "type-prefix" && typedPrefixEl) {
         setCursorActive(true);
-        typingEl.classList.remove("is-word-complete");
         typingEl.textContent = "";
         prefixIdx += 1;
         typedPrefixEl.textContent = prefixText.slice(0, prefixIdx);
@@ -246,10 +245,10 @@
         if (prefixIdx >= prefixText.length) {
           phase = "type-word";
           charIdx = 0;
-          scheduleNext(110);
+          scheduleNext(140);
         } else {
-          // Subtle human writing cadence with gentle breath after comma
-          const delay = justTyped === "," ? 160 : justTyped === " " ? 34 : 42;
+          // Clearly visible, natural live typewriter cadence with gentle breath after comma
+          const delay = justTyped === "," ? 220 : justTyped === " " ? 56 : 74;
           scheduleNext(delay);
         }
         return;
@@ -259,24 +258,21 @@
 
       if (phase === "type-word") {
         setCursorActive(true);
-        typingEl.classList.remove("is-word-complete");
         charIdx += 1;
         typingEl.textContent = currentWord.slice(0, charIdx);
         if (charIdx >= currentWord.length) {
           setCursorActive(false);
-          typingEl.classList.add("is-word-complete");
           wordsShownInCycle += 1;
           phase = "delete-word";
-          scheduleNext(wordIdx === 0 ? 2700 : 2100);
+          scheduleNext(wordIdx === 0 ? 3000 : 2200);
         } else {
-          scheduleNext(72);
+          scheduleNext(92);
         }
         return;
       }
 
       if (phase === "delete-word") {
         setCursorActive(true);
-        typingEl.classList.remove("is-word-complete");
         charIdx -= 1;
         typingEl.textContent = currentWord.slice(0, Math.max(0, charIdx));
         if (charIdx <= 0) {
@@ -285,14 +281,14 @@
             wordsShownInCycle = 0;
             wordIdx = 0;
             phase = "delete-prefix";
-            scheduleNext(90);
+            scheduleNext(110);
           } else {
             wordIdx = (wordIdx + 1) % words.length;
             phase = "type-word";
-            scheduleNext(320);
+            scheduleNext(340);
           }
         } else {
-          scheduleNext(44);
+          scheduleNext(50);
         }
         return;
       }
@@ -305,23 +301,22 @@
           typedPrefixEl.textContent = "";
           phase = "type-prefix";
           setCursorActive(false);
-          scheduleNext(420);
+          scheduleNext(460);
         } else {
           typedPrefixEl.textContent = prefixText.slice(0, prefixIdx);
-          scheduleNext(26);
+          scheduleNext(30);
         }
       }
     }
 
     if (!isMotionReduced() && typedPrefixEl) {
-      // Begin empty immediately so the visitor watches the full phrase being typed live
+      // Begin empty immediately so the visitor watches the cursor wait briefly and type every letter live
       typedPrefixEl.textContent = "";
       typingEl.textContent = "";
-      scheduleNext(220);
+      scheduleNext(360);
     } else if (!isMotionReduced()) {
       charIdx = words[0].length;
       phase = "delete-word";
-      typingEl.classList.add("is-word-complete");
       scheduleNext(2400);
     } else {
       restoreHeroHeadlineStatic();
