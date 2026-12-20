@@ -18,10 +18,7 @@
   }
 
   function isMotionReduced() {
-    return (
-      root.classList.contains("a11y-reduce-motion") ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
+    return root.classList.contains("a11y-reduce-motion");
   }
 
   function isHighContrast() {
@@ -191,37 +188,39 @@
     });
   }
 
-  /* 5. Full Live Typewriter Hero Headline ("Fundación por la Vida, la Fe y la Esperanza") */
+  /* 5. Continuous Full Live Typewriter ("Fundación por la Vida, la Fe y la Esperanza") */
   const typingEl = document.getElementById("hero-typing");
   const typedPrefixEl = document.getElementById("hero-typed-prefix");
   const typingCursorEl = document.getElementById("hero-typing-cursor");
 
   function restoreHeroHeadlineStatic() {
     if (typedPrefixEl) typedPrefixEl.textContent = typedPrefixEl.dataset.prefix || "Fundación por la Vida, la Fe y la ";
-    if (typingEl) {
-      const firstWord = (typingEl.dataset.words || "Esperanza").split(",")[0].trim();
-      typingEl.textContent = firstWord;
-      typingEl.classList.add("is-word-complete");
-    }
+    if (typingEl) typingEl.textContent = typingEl.dataset.word || "Esperanza";
     if (typingCursorEl) typingCursorEl.classList.remove("is-typing");
   }
 
-  if (typingEl) {
-    const prefixText = typedPrefixEl ? typedPrefixEl.dataset.prefix || "Fundación por la Vida, la Fe y la " : "";
-    const words = (typingEl.dataset.words || "Esperanza")
-      .split(",")
-      .map((w) => w.trim())
-      .filter(Boolean);
+  if (typingEl && typedPrefixEl) {
+    const prefixText = typedPrefixEl.dataset.prefix || "Fundación por la Vida, la Fe y la ";
+    const accentWord = typingEl.dataset.word || "Esperanza";
+    const fullText = prefixText + accentWord;
+    const splitAt = prefixText.length;
 
-    let phase = typedPrefixEl ? "type-prefix" : "type-word";
-    let prefixIdx = 0;
-    let wordIdx = 0;
-    let charIdx = 0;
-    let wordsShownInCycle = 0;
+    let pos = 0;
+    let erasing = false;
     let heroTypeTimer = null;
 
     function setCursorActive(active) {
       if (typingCursorEl) typingCursorEl.classList.toggle("is-typing", active);
+    }
+
+    function renderTypedCount(count) {
+      if (count <= splitAt) {
+        typedPrefixEl.textContent = fullText.slice(0, count);
+        typingEl.textContent = "";
+      } else {
+        typedPrefixEl.textContent = prefixText;
+        typingEl.textContent = accentWord.slice(0, count - splitAt);
+      }
     }
 
     function scheduleNext(ms) {
@@ -232,94 +231,46 @@
     function tickHeroTypewriter() {
       if (isMotionReduced()) {
         restoreHeroHeadlineStatic();
-        scheduleNext(1200);
+        scheduleNext(1000);
         return;
       }
 
-      if (phase === "type-prefix" && typedPrefixEl) {
+      if (!erasing) {
         setCursorActive(true);
-        typingEl.textContent = "";
-        prefixIdx += 1;
-        typedPrefixEl.textContent = prefixText.slice(0, prefixIdx);
-        const justTyped = prefixText.charAt(prefixIdx - 1);
-        if (prefixIdx >= prefixText.length) {
-          phase = "type-word";
-          charIdx = 0;
-          scheduleNext(140);
+        pos += 1;
+        renderTypedCount(pos);
+
+        if (pos >= fullText.length) {
+          // Hold complete "Fundación por la Vida, la Fe y la Esperanza" clearly before writing again
+          setCursorActive(false);
+          erasing = true;
+          scheduleNext(3400);
         } else {
-          // Clearly visible, natural live typewriter cadence with gentle breath after comma
-          const delay = justTyped === "," ? 220 : justTyped === " " ? 56 : 74;
+          const ch = fullText.charAt(pos - 1);
+          const delay = ch === "," ? 240 : ch === " " ? 58 : pos > splitAt ? 96 : 78;
           scheduleNext(delay);
         }
-        return;
-      }
-
-      const currentWord = words[wordIdx];
-
-      if (phase === "type-word") {
+      } else {
         setCursorActive(true);
-        charIdx += 1;
-        typingEl.textContent = currentWord.slice(0, charIdx);
-        if (charIdx >= currentWord.length) {
-          setCursorActive(false);
-          wordsShownInCycle += 1;
-          phase = "delete-word";
-          scheduleNext(wordIdx === 0 ? 3000 : 2200);
-        } else {
-          scheduleNext(92);
-        }
-        return;
-      }
+        pos -= 1;
+        renderTypedCount(Math.max(0, pos));
 
-      if (phase === "delete-word") {
-        setCursorActive(true);
-        charIdx -= 1;
-        typingEl.textContent = currentWord.slice(0, Math.max(0, charIdx));
-        if (charIdx <= 0) {
-          // After cycling through every closing word, smoothly re-write the full motto from scratch
-          if (typedPrefixEl && wordsShownInCycle >= words.length) {
-            wordsShownInCycle = 0;
-            wordIdx = 0;
-            phase = "delete-prefix";
-            scheduleNext(110);
-          } else {
-            wordIdx = (wordIdx + 1) % words.length;
-            phase = "type-word";
-            scheduleNext(340);
-          }
-        } else {
-          scheduleNext(50);
-        }
-        return;
-      }
-
-      if (phase === "delete-prefix" && typedPrefixEl) {
-        setCursorActive(true);
-        prefixIdx -= 2; // Crisp rapid erase before re-writing full motto live
-        if (prefixIdx <= 0) {
-          prefixIdx = 0;
-          typedPrefixEl.textContent = "";
-          phase = "type-prefix";
+        if (pos <= 0) {
+          pos = 0;
+          erasing = false;
           setCursorActive(false);
           scheduleNext(460);
         } else {
-          typedPrefixEl.textContent = prefixText.slice(0, prefixIdx);
-          scheduleNext(30);
+          scheduleNext(28);
         }
       }
     }
 
-    if (!isMotionReduced() && typedPrefixEl) {
-      // Begin empty immediately so the visitor watches the cursor wait briefly and type every letter live
-      typedPrefixEl.textContent = "";
-      typingEl.textContent = "";
-      scheduleNext(360);
-    } else if (!isMotionReduced()) {
-      charIdx = words[0].length;
-      phase = "delete-word";
-      scheduleNext(2400);
-    } else {
+    if (isMotionReduced()) {
       restoreHeroHeadlineStatic();
+    } else {
+      renderTypedCount(0);
+      scheduleNext(360);
     }
   }
 

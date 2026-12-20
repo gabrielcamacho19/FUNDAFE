@@ -4691,43 +4691,7 @@ html.a11y-high-contrast .a11y-edge-btn--voice[aria-pressed="true"] {
   border-color: #ffffff !important;
 }
 
-/* Reduced Motion Support */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    animation-delay: 0ms !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0ms !important;
-    scroll-behavior: auto !important;
-  }
-  .morpho-particles,
-  .hero__wave-stroke--comet,
-  .hero__media::before,
-  .fin-kpi-card--indigo::after,
-  .programs-wave-line .wave-pulse-path {
-    display: none !important;
-  }
-  .check-list svg path,
-  .check-list svg circle,
-  .reach-banner__list svg path,
-  .reach-banner__list svg circle {
-    stroke-dashoffset: 0 !important;
-  }
-  .reveal,
-  .raised-hands-banner,
-  .fin-allocation-bar__direct,
-  .fin-allocation-bar__admin,
-  .accent-bar {
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
-  }
-  .hero__photo {
-    transform: none !important;
-  }
-}
-
+/* Reduced Motion Support (Controlled cleanly via Accessibility Panel "Pausar Animaciones") */
 html.a11y-reduce-motion *,
 html.a11y-reduce-motion *::before,
 html.a11y-reduce-motion *::after {
